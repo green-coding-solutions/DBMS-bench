@@ -30,7 +30,7 @@ services:
       timeout: 5s
       retries: 3
   mariadb:
-    image: mariadb:13.0.2-resolute
+    image: mariadb:13.1.2-resolute
     container_name: mariadb_container
     environment:
       MYSQL_ROOT_PASSWORD: maria
