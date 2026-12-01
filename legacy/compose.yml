@@ -14,7 +14,7 @@
 #     the DB containers during the measured flows.
 services:
   postgres:
-    image: postgres:18.6-trixie
+    image: postgres:19.0-trixie
     container_name: postgres_container
     environment:
       POSTGRES_USER: postgres
