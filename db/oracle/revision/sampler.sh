@@ -19,8 +19,9 @@
 #   current_scn, checkpoint_scn       current SCN and the SCN of the last checkpoint
 #   actual_redo_blks, target_redo_blks   redo blocks a crash recovery would apply now and
 #                                     the target, the checkpoint age of Oracle
-#   new_orders                        SUM(d_next_o_id) over tpcc.district in FREEPDB1
-#                                     (TPC-C), the cumulative New-Order count
+#   new_orders                        SUM(d_next_o_id) over tpcc.district (TPC-C) or
+#                                     benchbase.district (CH-benCHmark) in FREEPDB1, the
+#                                     cumulative New-Order count
 
 MODE="${1:-loop}"
 BENCH="${2:-tpcc}"
@@ -30,6 +31,7 @@ MAX_SECONDS=14400
 
 case "$BENCH" in
     tpcc) DISTRICT=tpcc.district ;;
+    chbenchmark) DISTRICT=benchbase.district ;;
     *) DISTRICT= ;;
 esac
 

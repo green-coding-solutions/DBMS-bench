@@ -19,8 +19,12 @@
 #   bgw_buffers_clean, bgw_maxwritten_clean, bgw_buffers_alloc     pg_stat_bgwriter
 #   backend_writes              relation writes by client backends (pg_stat_io)
 #   dead_tuples, live_tuples, autovacuum_count, autoanalyze_count  pg_stat_user_tables
-#   new_orders                  SUM(d_next_o_id) over the district table (TPC-C), the
-#                               cumulative New-Order count
+#   new_orders                  SUM(d_next_o_id) over the district table (TPC-C and
+#                               CH-benCHmark), the cumulative New-Order count
+#
+# The last two lines are per database. HammerDB builds TPC-C in the database postgres and
+# BenchBase its workloads in benchbase, so they are read from the database of the benchmark.
+# Until that database exists their keys are missing from the line.
 
 MODE="${1:-loop}"
 BENCH="${2:-tpcc}"
@@ -29,8 +33,9 @@ STOP=/tmp/reva-sampler.stop
 MAX_SECONDS=14400
 
 case "$BENCH" in
-    tpcc|chbenchmark) DISTRICT=district ;;
-    *) DISTRICT= ;;
+    tpcc) DB=postgres; DISTRICT=district ;;
+    chbenchmark) DB=benchbase; DISTRICT=district ;;
+    *) DB=benchbase; DISTRICT= ;;
 esac
 
 counters() {
@@ -52,7 +57,8 @@ counters() {
         -c "select unnest(array['bgw_buffers_clean='||buffers_clean, 'bgw_maxwritten_clean='||maxwritten_clean,
                                 'bgw_buffers_alloc='||buffers_alloc]) from pg_stat_bgwriter" \
         -c "select 'backend_writes='||coalesce(sum(writes), 0) from pg_stat_io
-             where backend_type = 'client backend' and object = 'relation'" \
+             where backend_type = 'client backend' and object = 'relation'"
+    timeout 4 psql -U postgres -d "$DB" -AtX \
         -c "select unnest(array['dead_tuples='||coalesce(sum(n_dead_tup), 0), 'live_tuples='||coalesce(sum(n_live_tup), 0),
                                 'autovacuum_count='||coalesce(sum(autovacuum_count), 0),
                                 'autoanalyze_count='||coalesce(sum(autoanalyze_count), 0)]) from pg_stat_user_tables" \
